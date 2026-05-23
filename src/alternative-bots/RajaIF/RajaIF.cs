@@ -104,8 +104,6 @@ public class RajaIF : Bot
             {
                 continue;
             }
-
-            // Greedy by Fire Power Score: pilih power dengan score tertinggi.
             var hitChance = 1 / (1 + distance / 400);
             var damage = power * 4;
             var energyPenalty = power;

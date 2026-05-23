@@ -1,0 +1,10 @@
+{
+  "name": "SiAyam",
+  "version": "1.0",
+  "authors": ["Tim Kicawers"],
+  "description": "Greedy best movement score bot with fast strafing, flexible positioning, and evasive active movement.",
+  "homepage": "",
+  "countryCodes": ["id"],
+  "platform": ".Net 6.0",
+  "programmingLang": "C# 10.0"
+}

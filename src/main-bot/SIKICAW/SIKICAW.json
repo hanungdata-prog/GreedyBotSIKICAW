@@ -1,0 +1,10 @@
+{
+  "name": "Si Kicaw",
+  "version": "1.0",
+  "authors": ["Tim Kicawers"],
+  "description": "Adaptive greedy bot with multi-mode combat for Tank Royale",
+  "homepage": "",
+  "countryCodes": ["id"],
+  "platform": ".Net 6.0",
+  "programmingLang": "C# 10.0"
+}

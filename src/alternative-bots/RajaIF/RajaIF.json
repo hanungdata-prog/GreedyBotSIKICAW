@@ -1,0 +1,10 @@
+{
+  "name": "RajaIF",
+  "version": "1.0",
+  "authors": ["Tim Kicawers"],
+  "description": "Simple comparison bot using only Greedy by Fire Power Score.",
+  "homepage": "",
+  "countryCodes": ["id"],
+  "platform": ".Net 6.0",
+  "programmingLang": "C# 10.0"
+}

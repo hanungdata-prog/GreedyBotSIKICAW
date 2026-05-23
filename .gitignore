@@ -1,0 +1,10 @@
+*.sln
+*.editorconfig
+*.cache
+*.editorconfig
+
+**/bin/
+**/obj/
+*.dll
+*.exe
+*.jar

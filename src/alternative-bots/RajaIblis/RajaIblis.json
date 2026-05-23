@@ -1,0 +1,10 @@
+{
+  "name": "RajaIblis",
+  "version": "1.0",
+  "authors": ["Tim Kicawers"],
+  "description": "Defensive greedy bot that chooses the movement direction with the minimum survival risk each turn.",
+  "homepage": "",
+  "countryCodes": ["id"],
+  "platform": ".Net 6.0",
+  "programmingLang": "C# 10.0"
+}

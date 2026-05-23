@@ -87,8 +87,6 @@ public class RajaIblis : Bot
 
         return bestTarget;
     }
-
-    // Greedy by Target Score: score = closeness + weakness.
     private double TargetScore(EnemyInfo enemy)
     {
         var distance = DistanceTo(enemy.X, enemy.Y);

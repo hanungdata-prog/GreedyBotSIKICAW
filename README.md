@@ -1,11 +1,16 @@
-# Team Kicawers
+# TEAM KICAWERS
 
-## Cara Menggunakannya Gimana Bang?
+Bot Robocode Tank Royale buatan TEAM KICAWERS
 
-1. Pastikan localhost sudah aktif
-2. Pergi ke direktori/folder bot yang ingin digunakan
-3. Jalankan perintah berikut:
+## Cara Menggunakan Bot
 
+### 1. Pastikan localhost/server aktif
+Jalankan Robocode Tank Royale Server terlebih dahulu.
+
+### 2. Pergi ke directory bot
+Buka folder bot yang ingin digunakan.
+
+Contoh:
 ```bash
 cd SIKICAW
 dotnet run

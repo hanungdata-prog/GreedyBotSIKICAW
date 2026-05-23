@@ -14,3 +14,5 @@ Contoh:
 ```bash
 cd SIKICAW
 dotnet run
+
+s

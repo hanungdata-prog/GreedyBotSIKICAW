@@ -100,7 +100,7 @@ dotnet run
 Contoh:
 
 ```bash
-cd SiKicaw
+cd SIKICAW
 dotnet run
 ```
 

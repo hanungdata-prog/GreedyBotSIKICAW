@@ -1,4 +1,5 @@
 # TEAM KICAWERS
+Salam Kicau Mania
 
 Bot Robocode Tank Royale buatan TEAM KICAWERS
 
@@ -14,5 +15,3 @@ Contoh:
 ```bash
 cd SIKICAW
 dotnet run
-
-s

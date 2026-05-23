@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analisis Strategi Algoritma pada Bot Robocode</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="particles" aria-hidden="true"></canvas>
+  <div class="progress" id="progress"></div>
+
+  <button class="nav-toggle" id="navToggle" aria-label="Buka navigasi">☰</button>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <div>
+        <strong>RoboStrategy</strong>
+        <small>Research Notes</small>
+      </div>
+    </div>
+    <label class="search">
+      <span>Search</span>
+      <input id="searchInput" type="search" placeholder="Cari algoritma, bot, rumus">
+    </label>
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#sikicaw">SiKicaw</a>
+      <a href="#siayam">SiAyam</a>
+      <a href="#rajaif">RajaIF</a>
+      <a href="#rajaiblis">RajaIblis</a>
+      <a href="#rumus">Rumus Bot</a>
+      <a href="#algoritma">Analisis Algoritma</a>
+      <a href="#kompleksitas">Kompleksitas</a>
+      <a href="#simulasi">Simulasi Visual</a>
+      <a href="#perbandingan">Perbandingan Bot</a>
+      <a href="#kesimpulan">Kesimpulan</a>
+    </nav>
+    <button class="mode-toggle" id="themeToggle" type="button">Dark mode</button>
+  </aside>
+
+  <main>
+    <section class="hero section-panel" id="home">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <p class="eyebrow">Dokumentasi akademik dan visualisasi algoritma</p>
+        <h1>Analisis Strategi Algoritma pada Bot Robocode</h1>
+        <p class="subtitle" id="typingText">Implementasi Greedy, BFS, DFS, Route Planning, dan AI Movement pada Bot Battle</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#sikicaw">Mulai Analisis</a>
+          <a class="button secondary" href="#source">Lihat Source Bot</a>
+        </div>
+      </div>
+      <div class="radar-card" aria-label="Radar bot">
+        <canvas id="heroRadar" width="420" height="420"></canvas>
+      </div>
+    </section>
+
+    <section class="section-panel" id="source">
+      <div class="section-heading">
+        <p class="eyebrow">Basis analisis</p>
+        <h2>Source Bot yang Dianalisis</h2>
+      </div>
+      <div class="metric-grid">
+        <article><strong>SiKicaw.cs</strong><span>Bot paling kompleks: mode duel/war, target score, wave surfing, guess factor, risk search.</span></article>
+        <article><strong>SiAyam.cs</strong><span>Greedy movement candidate dengan ideal distance dan wall score.</span></article>
+        <article><strong>RajaIF.cs</strong><span>Bot sederhana berbasis fire-power scoring dan movement periodik.</span></article>
+        <article><strong>RajaIblis.cs</strong><span>Greedy target selection multi-musuh: closeness + weakness.</span></article>
+      </div>
+    </section>
+
+    <section class="bot-section section-panel" id="sikicaw" data-search="SiKicaw wave surfing guess factor greedy risk heuristic route planning">
+      <div class="section-heading">
+        <p class="eyebrow">Bot 01</p>
+        <h2>SiKicaw: Heuristic Combat Model</h2>
+        <p>SiKicaw memisahkan keputusan menjadi radar, targeting, movement, dan state tracking. Ini cocok dengan gagasan divide and conquer pada modul: masalah battle besar dipecah menjadi sub-masalah yang lebih mudah dioptimasi.</p>
+      </div>
+      <div class="analysis-grid">
+        <article class="glass">
+          <h3>Struktur Bot</h3>
+          <ul>
+            <li><b>Radar system:</b> full scan, radar lock, dan quick lock target lewat `DoRadar`, `DoSearchRadar`, `QuickLockScannedTarget`.</li>
+            <li><b>Movement:</b> dispatch duel/war, collision escape, anti-gravity, candidate risk search.</li>
+            <li><b>Targeting:</b> memilih power dan prediksi GF/circular/linear berdasarkan data target.</li>
+            <li><b>Enemy tracking:</b> dictionary `enemies`, `EnemyData.FromScan`, scan age, velocity smoothing.</li>
+            <li><b>Wall avoidance:</b> `WallSmooth`, hard wall clamp, penalty jarak dinding.</li>
+            <li><b>Duel/war:</b> `DetermineMode` memilih war saat musuh aktif minimal 2.</li>
+            <li><b>Wave surfing:</b> `waves` dan `WaveDanger` menilai ancaman peluru musuh.</li>
+            <li><b>Guess factor:</b> `gfBins`, `GfPredict`, `UpdateGfWaves` belajar pola lateral target.</li>
+          </ul>
+        </article>
+        <article class="glass">
+          <h3>Hubungan Modul</h3>
+          <p><b>Greedy/Best First Search:</b> target dan fire power dipilih dari skor tertinggi. <b>Branch and Bound:</b> kandidat gerak di-prune saat keluar hard wall. <b>Route planning:</b> kandidat posisi dievaluasi sebagai node jalur lokal. <b>Backtracking:</b> simulasi prediksi circular mengulang estimasi waktu sampai konvergen, mirip evaluasi alternatif state.</p>
+        </article>
+      </div>
+      <div class="code-layout">
+        <div class="code-card" data-code>
+          <div class="code-head"><h3>Target Selection</h3><button data-copy>Copy Code</button><button data-expand>Expand</button></div>
+          <pre><code>private EnemyData SelectTarget()
+{
+    EnemyData best = null;
+    var bestScore = double.NegativeInfinity;
+    foreach (var e in enemies.Values)
+    {
+        if (!IsFresh(e, FreshTurns)) continue;
+        var score = currentMode == CombatMode.War
+            ? WarTargetScore(e)
+            : DuelTargetScore(e);
+        if (score > bestScore) { bestScore = score; best = e; }
+    }
+    return best;
+}</code></pre>
+        </div>
+        <div class="code-card" data-code>
+          <div class="code-head"><h3>Wave Danger</h3><button data-copy>Copy Code</button><button data-expand>Expand</button></div>
+          <pre><code>private double WaveDanger(double x, double y)
+{
+    var danger = 0.0;
+    foreach (var wave in waves)
+    {
+        var radius = wave.Speed * (TurnNumber - wave.FireTurn);
+        var dist = Dist(x, y, wave.X, wave.Y);
+        var diff = dist - radius;
+        if (diff < -50 || diff > wave.Speed * 16) continue;
+        var angleToPos = AbsBearing(wave.X, wave.Y, x, y);
+        var spread = Math.Abs(NormRel(angleToPos - wave.Bearing));
+        danger += Math.Exp(-spread * spread / 2500.0);
+    }
+    return danger;
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="bot-section section-panel" id="siayam" data-search="SiAyam greedy movement score ideal distance wall avoidance">
+      <div class="section-heading">
+        <p class="eyebrow">Bot 02</p>
+        <h2>SiAyam: Greedy Movement Candidate</h2>
+        <p>SiAyam menerapkan local optimization: beberapa kandidat posisi dibangun, lalu skor terbaik dipilih langsung tanpa mengeksplorasi seluruh state space.</p>
+      </div>
+      <div class="analysis-grid">
+        <article class="glass"><h3>Struktur Bot</h3><p>Radar memakai sweep saat tidak ada target dan lock overshoot saat target ditemukan. Movement memakai empat kandidat: maju, mundur, diagonal kiri, diagonal kanan. Targeting langsung mengarah ke koordinat terakhir musuh dan menembak jika gun heat nol.</p></article>
+        <article class="glass"><h3>Hubungan Modul</h3><p>Fungsi `MovementScore` adalah Greedy murni: `idealDistanceScore + wallScore`. Route planning muncul dalam bentuk planning lokal satu langkah, bukan BFS/A* penuh. Wall avoidance dilakukan dengan clamp posisi dan skor jarak minimum ke dinding.</p></article>
+      </div>
+      <div class="code-card" data-code>
+        <div class="code-head"><h3>Movement Score</h3><button data-copy>Copy Code</button><button data-expand>Expand</button></div>
+        <pre><code>private double MovementScore(MovementCandidate candidate, EnemyInfo enemy)
+{
+    var distanceToEnemy = Distance(candidate.X, candidate.Y, enemy.X, enemy.Y);
+    var idealDistanceScore = 1000 - Math.Abs(distanceToEnemy - IdealDistance);
+    var wallScore = MinimumWallDistance(candidate.X, candidate.Y);
+    return idealDistanceScore + wallScore;
+}</code></pre>
+      </div>
+    </section>
+
+    <section class="bot-section section-panel" id="rajaif" data-search="RajaIF greedy fire power simple movement">
+      <div class="section-heading">
+        <p class="eyebrow">Bot 03</p>
+        <h2>RajaIF: Rule-Based Fire Optimizer</h2>
+        <p>RajaIF adalah baseline yang mudah dibaca: movement periodik, memory target tunggal, radar lock, dan greedy fire-power scoring.</p>
+      </div>
+      <div class="analysis-grid">
+        <article class="glass"><h3>Struktur Bot</h3><p>`SimpleMovement` membalik arah setiap 35 turn. `CurrentTarget` menyimpan scan selama 30 turn. `ChooseFirePowerByScore` menguji beberapa power lalu memilih nilai tertinggi.</p></article>
+        <article class="glass"><h3>Hubungan Modul</h3><p>Ini contoh Greedy dan Brute Force kecil: daftar power dicoba satu per satu, lalu keputusan greedy diambil dari skor terbesar. Tidak ada pathfinding global, tetapi ada state-space mini berupa lima pilihan tembakan.</p></article>
+      </div>
+      <div class="code-card" data-code>
+        <div class="code-head"><h3>Fire Power Score</h3><button data-copy>Copy Code</button><button data-expand>Expand</button></div>
+        <pre><code>var hitChance = 1 / (1 + distance / 400);
+var damage = power * 4;
+var energyPenalty = power;
+var score = damage * hitChance - energyPenalty;</code></pre>
+      </div>
+    </section>
+
+    <section class="bot-section section-panel" id="rajaiblis" data-search="RajaIblis greedy target selection closeness weakness">
+      <div class="section-heading">
+        <p class="eyebrow">Bot 04</p>
+        <h2>RajaIblis: Greedy Multi-Target</h2>
+        <p>RajaIblis menyimpan banyak musuh dalam dictionary, membersihkan data usang, lalu memilih target dengan skor closeness + weakness.</p>
+      </div>
+      <div class="analysis-grid">
+        <article class="glass"><h3>Struktur Bot</h3><p>Radar sweep digunakan saat target kosong, lock radar saat ada target. Movement sederhana membalik arah setiap 30 turn dan reaktif saat kena peluru, dinding, atau tabrakan bot.</p></article>
+        <article class="glass"><h3>Hubungan Modul</h3><p>Target selection adalah Greedy Best First sederhana: setiap enemy adalah node kandidat, skor heuristik menentukan prioritas. Cleanup target memory menjaga ruang pencarian tetap kecil.</p></article>
+      </div>
+      <div class="code-card" data-code>
+        <div class="code-head"><h3>Target Score</h3><button data-copy>Copy Code</button><button data-expand>Expand</button></div>
+        <pre><code>private double TargetScore(EnemyInfo enemy)
+{
+    var distance = DistanceTo(enemy.X, enemy.Y);
+    var closeness = 1000 / (distance + 1);
+    var weakness = 100 - enemy.Energy;
+    return closeness + weakness;
+}</code></pre>
+      </div>
+    </section>
+
+    <section class="section-panel" id="algoritma">
+      <div class="section-heading">
+        <p class="eyebrow">Pemetaan modul</p>
+        <h2>Algoritma yang Digunakan</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Konsep Modul</th><th>Bot</th><th>Bukti di Kode</th><th>Catatan Akademik</th></tr></thead>
+          <tbody>
+            <tr><td>Greedy</td><td>Semua</td><td>Skor target, skor power, skor movement.</td><td>Memilih optimum lokal berdasarkan fungsi evaluasi.</td></tr>
+            <tr><td>Brute Force</td><td>RajaIF, SiAyam, SiKicaw</td><td>Iterasi daftar power/kandidat.</td><td>Jumlah kandidat kecil sehingga layak dicoba semua.</td></tr>
+            <tr><td>DFS/BFS</td><td>Visualisasi edukatif</td><td>Tidak literal di bot.</td><td>Dipakai untuk menjelaskan traversal grid route planning.</td></tr>
+            <tr><td>Branch and Bound</td><td>SiKicaw</td><td>Kandidat keluar hard wall dilewati.</td><td>Cabang invalid tidak dinilai lebih jauh.</td></tr>
+            <tr><td>Route Planning</td><td>SiAyam, SiKicaw</td><td>Candidate position dan risk scoring.</td><td>Planning lokal satu langkah berbasis heuristik.</td></tr>
+            <tr><td>Best First Search</td><td>RajaIblis, SiKicaw</td><td>Skor tertinggi menjadi target.</td><td>Prioritas ditentukan closeness, weakness, data quality.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-panel" id="rumus">
+      <div class="section-heading">
+        <p class="eyebrow">Matematika bot</p>
+        <h2>Katalog Rumus dan Penggunaan di Source Bot</h2>
+        <p>Bagian ini merangkum rumus yang benar-benar muncul atau dipakai secara implisit oleh API Robocode/Tank Royale pada source bot. Setiap rumus dihubungkan ke fungsi, tujuan keputusan, contoh angka, serta konsep strategi algoritma.</p>
+      </div>
+      <div class="formula-grid" id="formulaGrid"></div>
+    </section>
+
+    <section class="section-panel" id="kompleksitas">
+      <div class="section-heading">
+        <p class="eyebrow">Kompleksitas</p>
+        <h2>Tabel Kompleksitas Algoritma</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Operasi</th><th>Bot</th><th>Waktu</th><th>Memori</th><th>Alasan</th></tr></thead>
+          <tbody>
+            <tr><td>Pilih target</td><td>SiKicaw/RajaIblis</td><td>O(n)</td><td>O(n)</td><td>Scan semua musuh aktif di dictionary.</td></tr>
+            <tr><td>Movement candidate</td><td>SiAyam</td><td>O(1)</td><td>O(1)</td><td>Selalu empat kandidat.</td></tr>
+            <tr><td>War risk search</td><td>SiKicaw</td><td>O(c*n + w)</td><td>O(n+w)</td><td>c kandidat, n musuh, w wave.</td></tr>
+            <tr><td>Guess factor update</td><td>SiKicaw</td><td>O(g)</td><td>O(s*b)</td><td>g wave GF, segment x bin tetap.</td></tr>
+            <tr><td>Fire power scoring</td><td>RajaIF/SiKicaw</td><td>O(p*k)</td><td>O(1)</td><td>p power option, k iterasi prediksi.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-panel" id="simulasi">
+      <div class="section-heading">
+        <p class="eyebrow">Canvas API</p>
+        <h2>Simulasi Visual Interaktif</h2>
+      </div>
+      <div class="sim-grid">
+        <article class="sim-panel">
+          <div class="sim-head"><h3>Radar, Target, Bullet</h3><button id="resetBattle">Reset</button></div>
+          <canvas id="battleCanvas" width="640" height="420"></canvas>
+        </article>
+        <article class="sim-panel">
+          <div class="sim-head"><h3>BFS / DFS / A* / Greedy</h3>
+            <div class="segmented">
+              <button data-algo="bfs" class="active">BFS</button>
+              <button data-algo="dfs">DFS</button>
+              <button data-algo="astar">A*</button>
+              <button data-algo="greedy">Greedy</button>
+            </div>
+          </div>
+          <canvas id="pathCanvas" width="640" height="420"></canvas>
+        </article>
+      </div>
+      <div class="flowchart">
+        <div>Scan musuh</div><span></span><div>Pilih target</div><span></span><div>Hitung jarak</div><span></span><div>Prediksi posisi</div><span></span><div>Gerakan menghindar</div><span></span><div>Tembak</div><span></span><div>Ulangi loop</div>
+      </div>
+    </section>
+
+    <section class="section-panel" id="perbandingan">
+      <div class="section-heading">
+        <p class="eyebrow">Evaluasi</p>
+        <h2>Perbandingan Efisiensi Bot</h2>
+      </div>
+      <div class="comparison">
+        <article><h3>SiKicaw</h3><p>Efisiensi tinggi untuk battle kompleks, tetapi komputasi paling berat. Movement kuat karena risk scoring, targeting akurat saat data GF cukup.</p></article>
+        <article><h3>SiAyam</h3><p>Ringan dan stabil. Kelemahannya: kandidat sedikit, sehingga dapat gagal menemukan jalur lebih aman yang berada di luar empat arah.</p></article>
+        <article><h3>RajaIF</h3><p>Baseline sederhana dan cepat. Akurasi targeting bergantung pada posisi terakhir target tanpa prediksi velocity.</p></article>
+        <article><h3>RajaIblis</h3><p>Bagus untuk memilih musuh lemah/dekat. Movement masih reaktif dan belum menghitung danger map.</p></article>
+      </div>
+    </section>
+
+    <section class="section-panel conclusion" id="kesimpulan">
+      <div class="section-heading">
+        <p class="eyebrow">Kesimpulan</p>
+        <h2>Ringkasan Akademik</h2>
+      </div>
+      <p>Keempat bot menunjukkan spektrum strategi dari rule-based sederhana sampai heuristic AI yang lebih adaptif. Secara teori modul strategi algoritma, implementasi paling dominan adalah Greedy, Brute Force terbatas, Route Planning lokal, heuristik Best First, serta pruning ala Branch and Bound. BFS, DFS, UCS, dan A* tidak muncul sebagai implementasi literal pada source, tetapi relevan sebagai pembanding konseptual untuk memahami bagaimana candidate movement bisa dikembangkan menjadi pencarian jalur penuh.</p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

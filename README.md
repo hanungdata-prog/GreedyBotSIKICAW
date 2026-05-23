@@ -154,7 +154,7 @@ Institut Teknologi Sumatera (ITERA)
 # Link
 
 ```bash
-Github  : https://github.com/hanungdata-prog/GreedyBotSIKICAW
+Github  : https://github.com/hanungdata-prog/Tubes1_Kicawers
 Website : https://kicawersbot.harch.site
 Youtube : https://youtu.be/dW7z3KjKA8M
 ```

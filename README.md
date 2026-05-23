@@ -3,30 +3,30 @@
 Bot Robocode Tank Royale berbasis algoritma greedy untuk mata kuliah Strategi Algoritma ITERA.
 
 ## Bot yang Tersedia
-- RajaIblis → Greedy pemilihan target
-- RajaIF → Greedy pemilihan kekuatan peluru
-- SiAyam → Greedy pemilihan posisi gerakan
-- SiKicaw → Greedy evaluasi risiko posisi (bot utama)
+- RajaIblis -> Greedy pemilihan target
+- RajaIF -> Greedy pemilihan kekuatan peluru
+- SiAyam -> Greedy pemilihan posisi gerakan
+- SiKicaw -> Greedy evaluasi risiko posisi (bot utama)
 
 ---
 
 # Penjelasan Algoritma Greedy
 
-## 1. RajaIblis — Greedy Target Selection
+## 1. RajaIblis : Greedy Target Selection
 
 ```bash
 score = closeness + weakness
 ```
 
 Keterangan:
-- closeness → semakin dekat musuh maka skor makin tinggi
-- weakness → semakin kecil energi musuh maka skor makin tinggi
+- closeness -> semakin dekat musuh maka skor makin tinggi
+- weakness -> semakin kecil energi musuh maka skor makin tinggi
 
 Bot akan memilih musuh dengan skor tertinggi untuk diserang.
 
 ---
 
-## 2. RajaIF — Greedy Fire Power
+## 2. RajaIF : Greedy Fire Power
 
 ```bash
 score = (damage × hitChance) - energyPenalty
@@ -39,7 +39,7 @@ Bot mencoba beberapa pilihan firepower lalu memilih yang paling optimal berdasar
 
 ---
 
-## 3. SiAyam — Greedy Movement Position
+## 3. SiAyam : Greedy Movement Position
 
 ```bash
 score = idealDistanceScore + wallScore
@@ -51,7 +51,7 @@ Bot memilih posisi terbaik berdasarkan:
 
 ---
 
-## 4. SiKicaw — Greedy Minimum Risk
+## 4. SiKicaw : Greedy Minimum Risk
 
 ```bash
 risk = waveDanger + enemyThreat + crowdPenalty + wallPenalty

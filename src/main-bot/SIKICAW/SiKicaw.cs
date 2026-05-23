@@ -176,11 +176,11 @@ public class SiKicaw : Bot
         if (currentMode == CombatMode.Duel)
         {
             if (rng.NextDouble() < 0.45)
-                brakeTimer = 2; // brief stutter after being hit
+                brakeTimer = 2;
 
             if (rng.NextDouble() < 0.30)
             {
-                moveDir *= -1; // double-flip: stays same dir, triggers micro-reverse
+                moveDir *= -1;
                 microReverseTicks = 2;
             }
         }
@@ -236,7 +236,7 @@ public class SiKicaw : Bot
         gfWaves.RemoveAll(w => w.TargetId == e.VictimId);
     }
 
-    //  TARGET SELECTION (unchanged)
+    //  TARGET SELECTION
     private EnemyData SelectTarget()
     {
         EnemyData best = null;
@@ -404,7 +404,7 @@ public class SiKicaw : Bot
         return Clamp(turn, -360, 360);
     }
 
-    //  MOVEMENT — dispatch + war/duel split
+    //  MOVEMENT
     private void DoMovement(EnemyData target)
     {
         var active = enemies.Values
@@ -433,7 +433,7 @@ public class SiKicaw : Bot
         }
         else
         {
-            // Duel: Airan personality layer handles reverse logic
+            // Duel
             DoDuelMovement(target, active);
         }
     }
@@ -471,7 +471,7 @@ public class SiKicaw : Bot
         return true;
     }
 
-    //  WAR MOVEMENT - SiKicaw smart evasion
+    //  WAR MOVEMENT
     private void DoWarMovement(EnemyData target, List<EnemyData> active)
     {
         var nearby = active.Where(e => Dist(X, Y, e.X, e.Y) < GangDetectionRadius).ToList();
@@ -657,11 +657,9 @@ public class SiKicaw : Bot
         return risk;
     }
 
-    //  DUEL MOVEMENT — SiKicaw core + [AIRAN] personality layer
+    //  DUEL MOVEMENT
     private void DoDuelMovement(EnemyData target, List<EnemyData> active)
     {
-        //  [AIRAN] Lightning: Micro-reverse 
-        // Brief moveDir flip with cooldown — creates stutter movement
         if (microReverseTicks > 0)
         {
             microReverseTicks--;
@@ -669,12 +667,9 @@ public class SiKicaw : Bot
         else if (rng.NextDouble() < 0.04)
         {
             moveDir *= -1;
-            microReverseTicks = 3; // cooldown before another micro-reverse
+            microReverseTicks = 3;
             strafeTicks = 0;
         }
-
-        //  [AIRAN] Lightning: Delayed reverse 
-        // 10% chance to skip a scheduled reverse → harder to predict
         strafeTicks++;
         if (strafeTicks >= nextReverse)
         {
@@ -693,28 +688,21 @@ public class SiKicaw : Bot
                     delayReverse = true;
             }
         }
-
-        //  [AIRAN] Velocity modulation: brake timer 
         if (brakeTimer > 0)
         {
             brakeTimer--;
-            MaxSpeed = 2.5; // slow down during brake
+            MaxSpeed = 2.5;
         }
         else
         {
-            MaxSpeed = 8.0; // full speed
-            // Random brake trigger — 6% chance per tick
+            MaxSpeed = 8.0;
             if (rng.NextDouble() < 0.06)
-                brakeTimer = 3 + rng.Next(4); // brake for 3-6 ticks
+                brakeTimer = 3 + rng.Next(4);
         }
-
-        //  [AIRAN] Fake strafe: trigger 
         if (fakeStrafeTicks > 0)
             fakeStrafeTicks--;
         if (fakeStrafeTicks <= 0 && rng.NextDouble() < 0.04)
             fakeStrafeTicks = 2;
-
-        //  Candidate evaluation (SiKicaw core — UNCHANGED) 
         var targetBearing = AbsBearing(X, Y, target.X, target.Y);
         double bestRisk = double.MaxValue;
         double bestAngle = Direction;
@@ -768,28 +756,17 @@ public class SiKicaw : Bot
             var risk = CalcDuelRisk(cx, cy, active, target);
             if (risk < bestRisk) { bestRisk = risk; bestAngle = angle; }
         }
-
-        //  [AIRAN] Wiggle micro-movement injection 
-        // Sinusoidal offset on chosen angle → orbit tidak steril
         wiggleCounter++;
         var wiggle = Math.Sin(wiggleCounter * 0.85) * 12;
         bestAngle += wiggle;
-
-        //  [AIRAN] Fake strafe: shift toward enemy briefly 
         if (fakeStrafeTicks > 0)
         {
             var towardEnemy = AbsBearing(X, Y, target.X, target.Y);
             var offset = NormRel(towardEnemy - bestAngle);
             bestAngle += Math.Sign(offset == 0 ? 1 : offset) * 22;
         }
-
-        // Re-smooth after wiggle + fake strafe injection
         bestAngle = WallSmooth(bestAngle);
-
-        //  Execute movement 
         var moveSpeed = 140;
-
-        // [AIRAN] Speed burst — 4% chance per tick
         if (rng.NextDouble() < 0.04)
             moveSpeed = 185;
 
@@ -886,7 +863,7 @@ public class SiKicaw : Bot
         return danger;
     }
 
-    //  TARGETING — dispatch
+    //  TARGETING
     private static double ContactRisk(double distance)
     {
         if (distance < 85) return 12000;
@@ -902,9 +879,6 @@ public class SiKicaw : Bot
         else
             DoDuelTargeting(target);
     }
-
-    //  [AIRAN] DUEL TARGETING — Firepower optimizer
-    //  damage * hitChance - energyPenalty → pick best power
     private void DoWarBot6Targeting(EnemyData target)
     {
         var power = CalcWarBrutalPower(target);
@@ -995,8 +969,6 @@ public class SiKicaw : Bot
                 bestAimY = py;
             }
         }
-
-        // Finishing shot override — max power untuk kill
         if (target.Energy < 4 && Energy > 10)
             bestPower = 3.0;
 
@@ -1012,9 +984,6 @@ public class SiKicaw : Bot
             CreateGfWave(target, bestPower);
         }
     }
-
-    //  [AIRAN] WAR TARGETING — Firepower optimizer (war variant)
-    //  Same formula but lower energy penalty + war bonus for damage
     private void DoWarTargeting(EnemyData target)
     {
         var fireOptions = new[] { 1.0, 1.5, 2.0, 2.5, 3.0 };
@@ -1042,11 +1011,8 @@ public class SiKicaw : Bot
             var gunOffset = Math.Abs(GunBearingTo(px, py));
             var hitChance = EstimateHitChance(aimDist, gunOffset, target.Speed);
             var damage = 4 * power + (power > 1 ? 2 * (power - 1) : 0);
-            // War: lower energy penalty — more aggressive
             var energyPenalty = power * (Energy < 28 ? 1.3 : 0.9);
             var score = damage * hitChance - energyPenalty;
-
-            // War bonus: favor higher damage output
             score += power * 0.8;
 
             if (score > bestScore)
@@ -1057,11 +1023,7 @@ public class SiKicaw : Bot
                 bestAimY = py;
             }
         }
-
-        // Finishing shot override
         if (target.Energy < 8 && Energy > 5) bestPower = 3.0;
-
-        // Recovery burst saat keroyok
         if (isGangedUp && target.Id == weakestNearbyId && Energy > 5)
             bestPower = Math.Max(bestPower, 2.5);
 
@@ -1079,8 +1041,6 @@ public class SiKicaw : Bot
         }
     }
 
-    //  [AIRAN] HIT CHANCE ESTIMATOR
-    //  damage * hitChance - energyPenalty scoring
     private static double EstimateHitChance(double distance, double gunOffset, double enemySpeed)
     {
         var dFactor = Math.Clamp(1.2 - distance / 620.0, 0.15, 1.0);
@@ -1089,7 +1049,7 @@ public class SiKicaw : Bot
         return Math.Clamp(dFactor * aFactor * sFactor, 0.05, 0.97);
     }
 
-    //  PREDICTION (unchanged)
+    //  PREDICTION
     private (double x, double y) CircularPredict(EnemyData e, double bSpeed)
     {
         var headingRad = ToRad(e.Direction);
@@ -1144,7 +1104,7 @@ public class SiKicaw : Bot
         return (px, py);
     }
 
-    //  GUESS FACTOR (unchanged)
+    //  GUESS FACTOR
     private bool ShouldUseGf(EnemyData target)
     {
         if (target.ScanCount < 20) return false;

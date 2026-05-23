@@ -77,8 +77,6 @@ public class SiAyam : Bot
         }
         return best;
     }
-
-    // Greedy by Movement Score: score = idealDistanceScore + wallScore.
     private double MovementScore(MovementCandidate candidate, EnemyInfo enemy)
     {
         var distanceToEnemy = Distance(candidate.X, candidate.Y, enemy.X, enemy.Y);
